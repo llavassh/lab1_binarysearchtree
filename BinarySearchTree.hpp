@@ -32,6 +32,16 @@ private:
         Node* head = nullptr;
     };
 
+    struct Format {
+        std::string order;
+        char valueStart;
+        char valueEnd;
+        char leftStart;
+        char leftEnd;
+        char rightStart;
+        char rightEnd;
+    };
+
     int Compare(const T& a, const T& b) const {
         if (a < b) {
             return -1;
@@ -150,28 +160,126 @@ private:
         return IsBalancedNode(node->left.get()) && IsBalancedNode(node->right.get());
     }
 
-    std::string Serialize(Node* node, const std::string& format) {
+    Format ParseFormat(const std::string& format) {
+        Format result;
+
+        for (size_t i = 0; i < format.size(); i++) {
+            if (format[i] == 'K') {
+                result.order += 'K';
+                result.valueStart = format[i - 1];
+                result.valueEnd = format[i + 1];
+            }
+            else if (format[i] == 'L') {
+                result.order += 'L';
+                result.leftStart = format[i - 1];
+                result.leftEnd = format[i + 1];
+            }
+            else if (format[i] == 'R') {
+                result.order += 'R';
+                result.rightStart = format[i - 1];
+                result.rightEnd = format[i + 1];
+            }
+        }
+
+        return result;
+    }
+
+    std::string Serialize(Node* node, const Format& format) {
         if (node == nullptr) {
             return "";
         }
+
         std::string result;
-        for (size_t i = 0; i < format.size(); i++) {
-            if (format[i] == 'K') {
+
+        for (size_t i = 0; i < format.order.size(); i++) {
+            if (format.order[i] == 'K') {
+                result += format.valueStart;
+
                 std::ostringstream stream;
                 stream << node->data;
                 result += stream.str();
+
+                result += format.valueEnd;
             }
-            else if (format[i] == 'L') {
+            else if (format.order[i] == 'L') {
+                result += format.leftStart;
                 result += Serialize(node->left.get(), format);
+                result += format.leftEnd;
             }
-            else if (format[i] == 'R') {
+            else if (format.order[i] == 'R') {
+                result += format.rightStart;
                 result += Serialize(node->right.get(), format);
-            }
-            else {
-                result += format[i];
+                result += format.rightEnd;
             }
         }
+
         return result;
+    }
+
+    T DeserializeValue(const std::string &str, size_t &pos, const Format& format) {
+        if (pos >= str.size())
+            throw std::runtime_error("Unexpected end of string");
+        if (str[pos] != format.valueStart)
+            throw std::runtime_error("Invalid value start");
+        pos++;
+        size_t end = str.find(format.valueEnd, pos);
+        if (end == std::string::npos)
+            throw std::runtime_error("Invalid value end");
+        std::string value = str.substr(pos, end - pos);
+
+        std::istringstream stream(value);
+        T result;
+        if (!(stream >> result)) 
+            throw std::runtime_error("Invalid value");
+        pos = end + 1;
+        return result;
+    }
+
+    std::unique_ptr<Node> Deserialize(const std::string &str, size_t &pos, const Format &format, size_t &count) {
+        std::unique_ptr<Node> node;
+        std::unique_ptr<Node> left;
+        std::unique_ptr<Node> right;
+        if (pos >= str.size())
+            throw std::runtime_error("Unexpected end of string");
+        for (size_t i = 0; i < format.order.size(); i++) {
+            if (format.order[i] == 'K') {
+                node = std::make_unique<Node>(DeserializeValue(str, pos, format));
+            }
+            else if (format.order[i] == 'L') {
+                if (str[pos] != format.leftStart)
+                    throw std::runtime_error("Invalid left start");
+                pos++;
+                if (str[pos] == format.leftEnd) {
+                    left = nullptr;
+                    pos++;
+                }
+                else {
+                    left = Deserialize(str, pos, format, count);
+                    if (str[pos] != format.leftEnd)
+                        throw std::runtime_error("Invalid left end");
+                    pos++;
+                }
+            }
+            else if (format.order[i] == 'R') {
+                if (str[pos] != format.rightStart)
+                    throw std::runtime_error("Invalid right start");
+                pos++;
+                if (str[pos] == format.rightEnd) {
+                    right = nullptr;
+                    pos++;
+                }
+                else {
+                    right = Deserialize(str, pos, format, count);
+                    if (str[pos] != format.rightEnd)
+                        throw std::runtime_error("Invalid right end");
+                    ++pos;
+                }
+            }
+        }
+        count++;
+        node->left = std::move(left);
+        node->right = std::move(right);
+        return node;
     }
 
     std::unique_ptr<Node> CopyNode(Node* node, size_t& size) {
@@ -183,6 +291,19 @@ private:
         copy->left = CopyNode(node->left.get(), size);
         copy->right = CopyNode(node->right.get(), size);
         return copy;
+    }
+
+    bool IsIncluded(const Node* big, const Node* small) {
+        if (!small) {
+            return true;
+        }
+        if (!big) {
+            return false;
+        }
+        if (big->data != small->data) {
+            return false;
+        }
+        return IsIncluded(big->left.get(), small->left.get()) && IsIncluded(big->right.get(), small->right.get());
     }
 
 public:
@@ -388,7 +509,26 @@ public:
     }
 
     std::string ToString(const std::string& format) {
-        return Serialize(root.get(), format);
+        Format parsedFormat = ParseFormat(format);
+        return Serialize(root.get(), parsedFormat);
+    }
+
+    void FromString(const std::string& str, const std::string& format) {
+        if (str.empty()) {
+            root = nullptr;
+            size = 0;
+            return;
+        }
+        Format parsedFormat = ParseFormat(format);
+        size_t pos = 0;
+        size_t count = 0;
+        auto newRoot = Deserialize(str, pos, parsedFormat, count);
+
+        if (pos != str.size())
+            throw std::runtime_error("Unexpected characters");
+
+        root = std::move(newRoot);
+        size = count;
     }
 
     BinarySearchTree<T> CreateSubTree(const T& item) {
@@ -410,6 +550,24 @@ public:
         return result;
     }
 
+    bool FindSubTree(const BinarySearchTree<T>& subTree) {
+        if (subTree.root == nullptr)
+            return true;
+        Node *current = root.get();
+        while (current != nullptr) {
+            int compare = Compare(current->data, subTree.root->data);
+            if (compare == 1) {
+                current = current->left.get();
+            }
+            else if (compare == -1) {
+                current = current->right.get();
+            }
+            else if (compare == 0) {
+                return IsIncluded(current, subTree.root.get());
+            }
+        }
+        return false;
+    }
 };
 
 #endif

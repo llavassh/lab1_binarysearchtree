@@ -1,4 +1,3 @@
-
 #include "BinarySearchTree.hpp"
 #include <iostream>
 
@@ -388,12 +387,12 @@ void TestToStringOrders() {
     tree.Insert(1);
     tree.Insert(3);
 
-    CHECK(tree.ToString("KLR") == "213");
-    CHECK(tree.ToString("KRL") == "231");
-    CHECK(tree.ToString("LKR") == "123");
-    CHECK(tree.ToString("LRK") == "132");
-    CHECK(tree.ToString("RKL") == "321");
-    CHECK(tree.ToString("RLK") == "312");
+    CHECK(tree.ToString("{K}(L)[R]") == "{2}({1}()[])[{3}()[]]");
+    CHECK(tree.ToString("{K}[R](L)") == "{2}[{3}[]()]({1}[]())");
+    CHECK(tree.ToString("(L){K}[R]") == "((){1}[]){2}[(){3}[]]");
+    CHECK(tree.ToString("(L)[R]{K}") == "(()[]{1})[()[]{3}]{2}");
+    CHECK(tree.ToString("[R]{K}(L)") == "[[]{3}()]{2}([]{1}())");
+    CHECK(tree.ToString("[R](L){K}") == "[[](){3}]([](){1}){2}");
 }
 
 void TestToStringEdgeCases() {
@@ -415,6 +414,141 @@ void TestToStringComplexTree() {
     tree.Insert(5);
 
     CHECK(tree.ToString("{K}(L)[R]") == "{4}({2}({1}()[])[{3}()[]])[{6}({5}()[])[]]");
+}
+
+void TestFromString() {
+    BinarySearchTree<int> tree;
+    tree.Insert(4);
+    tree.Insert(2);
+    tree.Insert(6);
+    tree.Insert(1);
+    tree.Insert(3);
+    tree.Insert(5);
+
+    std::string str = tree.ToString("{K}(L)[R]");
+
+    BinarySearchTree<int> restored;
+    restored.FromString(str, "{K}(L)[R]");
+
+    CHECK(restored.GetSize() == 6);
+    CHECK(restored.Find(4));
+    CHECK(restored.Find(2));
+    CHECK(restored.Find(6));
+    CHECK(restored.Find(1));
+    CHECK(restored.Find(3));
+    CHECK(restored.Find(5));
+    CHECK(!restored.Find(7));
+
+    CHECK(restored.ToString("{K}(L)[R]") == str);
+}
+
+void TestFromStringOrders() {
+    BinarySearchTree<int> tree;
+    tree.Insert(2);
+    tree.Insert(1);
+    tree.Insert(3);
+
+    const std::string formats[] = {
+        "{K}(L)[R]",
+        "{K}[R](L)",
+        "(L){K}[R]",
+        "(L)[R]{K}",
+        "[R]{K}(L)",
+        "[R](L){K}"
+    };
+
+    for (const std::string& format : formats) {
+        std::string str = tree.ToString(format);
+
+        BinarySearchTree<int> restored;
+        restored.FromString(str, format);
+
+        CHECK(restored.GetSize() == 3);
+        CHECK(restored.Find(1));
+        CHECK(restored.Find(2));
+        CHECK(restored.Find(3));
+        CHECK(restored.ToString(format) == str);
+    }
+}
+
+void TestFromStringEdgeCases() {
+    BinarySearchTree<int> emptyTree;
+    BinarySearchTree<int> restored;
+
+    restored.Insert(10);
+    restored.FromString(emptyTree.ToString("{K}(L)[R]"), "{K}(L)[R]");
+
+    CHECK(restored.IsEmpty());
+    CHECK(restored.GetSize() == 0);
+    CHECK(!restored.Find(10));
+
+    BinarySearchTree<int> leafTree;
+    leafTree.Insert(7);
+
+    std::string str = leafTree.ToString("{K}(L)[R]");
+    restored.FromString(str, "{K}(L)[R]");
+
+    CHECK(restored.GetSize() == 1);
+    CHECK(restored.Find(7));
+    CHECK(restored.ToString("{K}(L)[R]") == str);
+}
+
+void TestFindSubTree() {
+    BinarySearchTree<int> bigTree;
+    bigTree.Insert(8);
+    bigTree.Insert(4);
+    bigTree.Insert(12);
+    bigTree.Insert(2);
+    bigTree.Insert(6);
+    bigTree.Insert(10);
+    bigTree.Insert(14);
+
+    BinarySearchTree<int> subTree;
+    subTree.Insert(4);
+    subTree.Insert(2);
+    subTree.Insert(6);
+
+    CHECK(bigTree.FindSubTree(subTree));
+}
+
+void TestFindSubTreeExtraNodes() {
+    BinarySearchTree<int> bigTree;
+    bigTree.Insert(8);
+    bigTree.Insert(4);
+    bigTree.Insert(12);
+    bigTree.Insert(2);
+    bigTree.Insert(6);
+    bigTree.Insert(10);
+
+    BinarySearchTree<int> subTree;
+    subTree.Insert(4);
+    subTree.Insert(2);
+
+    CHECK(bigTree.FindSubTree(subTree));
+}
+
+void TestFindSubTreeEdgeCases() {
+    BinarySearchTree<int> bigTree;
+    bigTree.Insert(8);
+    bigTree.Insert(4);
+    bigTree.Insert(12);
+
+    BinarySearchTree<int> emptyTree;
+
+    CHECK(bigTree.FindSubTree(emptyTree));
+    CHECK(!emptyTree.FindSubTree(bigTree));
+
+    BinarySearchTree<int> missingTree;
+    missingTree.Insert(100);
+
+    CHECK(!bigTree.FindSubTree(missingTree));
+
+    BinarySearchTree<int> sameTree;
+    sameTree.Insert(8);
+    sameTree.Insert(4);
+    sameTree.Insert(12);
+
+    CHECK(bigTree.FindSubTree(sameTree));
 }
 
 int main() {
@@ -443,6 +577,12 @@ int main() {
     TestToStringOrders();
     TestToStringEdgeCases();
     TestToStringComplexTree();
+    TestFromString();
+    TestFromStringOrders();
+    TestFromStringEdgeCases();
+    TestFindSubTree();
+    TestFindSubTreeExtraNodes();
+    TestFindSubTreeEdgeCases();
 
     std::cout << "\nPassed: " << passed << '\n';
     std::cout << "Failed: " << failed << '\n';
