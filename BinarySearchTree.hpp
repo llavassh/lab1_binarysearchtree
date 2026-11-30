@@ -161,25 +161,50 @@ private:
     }
 
     Format ParseFormat(const std::string& format) {
-        Format result;
+        Format result{};
+
+        bool hasK = false;
+        bool hasL = false;
+        bool hasR = false;
 
         for (size_t i = 0; i < format.size(); i++) {
-            if (format[i] == 'K') {
-                result.order += 'K';
-                result.valueStart = format[i - 1];
-                result.valueEnd = format[i + 1];
-            }
-            else if (format[i] == 'L') {
-                result.order += 'L';
-                result.leftStart = format[i - 1];
-                result.leftEnd = format[i + 1];
-            }
-            else if (format[i] == 'R') {
-                result.order += 'R';
-                result.rightStart = format[i - 1];
-                result.rightEnd = format[i + 1];
+            if (format[i] == 'K' || format[i] == 'L' || format[i] == 'R') {
+                if (i == 0 || i + 1 >= format.size()) {
+                    throw std::invalid_argument("Invalid format");
+                }
+
+                if (format[i] == 'K') {
+                    if (hasK)
+                        throw std::invalid_argument("Duplicate K");
+
+                    hasK = true;
+                    result.order += 'K';
+                    result.valueStart = format[i - 1];
+                    result.valueEnd = format[i + 1];
+                }
+                else if (format[i] == 'L') {
+                    if (hasL)
+                        throw std::invalid_argument("Duplicate L");
+
+                    hasL = true;
+                    result.order += 'L';
+                    result.leftStart = format[i - 1];
+                    result.leftEnd = format[i + 1];
+                }
+                else if (format[i] == 'R') {
+                    if (hasR)
+                        throw std::invalid_argument("Duplicate R");
+
+                    hasR = true;
+                    result.order += 'R';
+                    result.rightStart = format[i - 1];
+                    result.rightEnd = format[i + 1];
+                }
             }
         }
+
+        if (!hasK || !hasL || !hasR)
+            throw std::invalid_argument("Format must contain K, L and R");
 
         return result;
     }
@@ -246,33 +271,59 @@ private:
                 node = std::make_unique<Node>(DeserializeValue(str, pos, format));
             }
             else if (format.order[i] == 'L') {
+                if (pos >= str.size())
+                    throw std::runtime_error("Unexpected end of string");
+
                 if (str[pos] != format.leftStart)
                     throw std::runtime_error("Invalid left start");
+
                 pos++;
+
+                if (pos >= str.size())
+                    throw std::runtime_error("Unexpected end of string");
+
                 if (str[pos] == format.leftEnd) {
                     left = nullptr;
                     pos++;
                 }
                 else {
                     left = Deserialize(str, pos, format, count);
+
+                    if (pos >= str.size())
+                        throw std::runtime_error("Unexpected end of string");
+
                     if (str[pos] != format.leftEnd)
                         throw std::runtime_error("Invalid left end");
+
                     pos++;
                 }
             }
             else if (format.order[i] == 'R') {
+                if (pos >= str.size())
+                    throw std::runtime_error("Unexpected end of string");
+
                 if (str[pos] != format.rightStart)
                     throw std::runtime_error("Invalid right start");
+
                 pos++;
+
+                if (pos >= str.size())
+                    throw std::runtime_error("Unexpected end of string");
+
                 if (str[pos] == format.rightEnd) {
                     right = nullptr;
                     pos++;
                 }
                 else {
                     right = Deserialize(str, pos, format, count);
+
+                    if (pos >= str.size())
+                        throw std::runtime_error("Unexpected end of string");
+
                     if (str[pos] != format.rightEnd)
                         throw std::runtime_error("Invalid right end");
-                    ++pos;
+
+                    pos++;
                 }
             }
         }
@@ -514,14 +565,18 @@ public:
     }
 
     void FromString(const std::string& str, const std::string& format) {
+        Format parsedFormat = ParseFormat(format);
+
         if (str.empty()) {
             root = nullptr;
             size = 0;
+            threadHead = nullptr;
             return;
         }
-        Format parsedFormat = ParseFormat(format);
+
         size_t pos = 0;
         size_t count = 0;
+
         auto newRoot = Deserialize(str, pos, parsedFormat, count);
 
         if (pos != str.size())
@@ -529,6 +584,7 @@ public:
 
         root = std::move(newRoot);
         size = count;
+        threadHead = nullptr;
     }
 
     BinarySearchTree<T> CreateSubTree(const T& item) {

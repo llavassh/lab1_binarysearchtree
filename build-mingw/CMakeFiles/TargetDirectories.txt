@@ -1,5 +1,0 @@
-C:/Projects/lab1/build-mingw/CMakeFiles/BinarySearchTreeGUI.dir
-C:/Projects/lab1/build-mingw/CMakeFiles/edit_cache.dir
-C:/Projects/lab1/build-mingw/CMakeFiles/rebuild_cache.dir
-C:/Projects/lab1/build-mingw/CMakeFiles/BinarySearchTreeGUI_autogen_timestamp_deps.dir
-C:/Projects/lab1/build-mingw/CMakeFiles/BinarySearchTreeGUI_autogen.dir

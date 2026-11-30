@@ -1,10 +1,19 @@
-CXX = g++ 
+CXX = g++
 CXXFLAGS = -std=c++17 -Wall -Wextra -O2
 
-test: 
+GUI_BUILD_DIR = build-mingw
+
+test:
 	$(CXX) $(CXXFLAGS) tests.cpp -o test.exe
 	test.exe
 
-clean: del test.exe
+gui:
+	cmake -S . -B $(GUI_BUILD_DIR)
+	cmake --build $(GUI_BUILD_DIR)
+	$(GUI_BUILD_DIR)/BinarySearchTreeGUI.exe
 
-.PHONY: test
+clean:
+	del test.exe
+	rmdir /s /q $(GUI_BUILD_DIR)
+
+.PHONY: test gui clean
