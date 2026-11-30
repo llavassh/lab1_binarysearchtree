@@ -7,7 +7,7 @@ test:
 	$(CXX) $(CXXFLAGS) tests.cpp -o test.exe
 	test.exe
 
-gui:
+run:
 	cmake -S . -B $(GUI_BUILD_DIR)
 	cmake --build $(GUI_BUILD_DIR)
 	$(GUI_BUILD_DIR)/BinarySearchTreeGUI.exe
