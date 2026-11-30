@@ -530,7 +530,7 @@ public:
         DynamicArray<T> array;
         Traverse("LKR", AddToArray, array);
         result.root = BuildBalancedTree(array, 0, array.GetSize());
-        result.size = array.GetSize();;
+        result.size = array.GetSize();
         return result;
     }
 
