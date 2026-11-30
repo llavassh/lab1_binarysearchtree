@@ -1,0 +1,5 @@
+C:/Users/user/Desktop/учеба/программирование 2 сем/lab1/build/CMakeFiles/BinarySearchTreeGUI.dir
+C:/Users/user/Desktop/учеба/программирование 2 сем/lab1/build/CMakeFiles/edit_cache.dir
+C:/Users/user/Desktop/учеба/программирование 2 сем/lab1/build/CMakeFiles/rebuild_cache.dir
+C:/Users/user/Desktop/учеба/программирование 2 сем/lab1/build/CMakeFiles/BinarySearchTreeGUI_autogen_timestamp_deps.dir
+C:/Users/user/Desktop/учеба/программирование 2 сем/lab1/build/CMakeFiles/BinarySearchTreeGUI_autogen.dir

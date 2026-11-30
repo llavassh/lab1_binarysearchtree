@@ -1,30 +1,13 @@
-#include "BinarySearchTree.hpp"
-#include <iostream>
+#include "MainWindow.h"
 
-int main() {
-    BinarySearchTree<int> tree;
-    int choice;
-    do {
-        std::cout << "\n===== BINARY SEARCH TREE =====\n";
-        std::cout << "1. Insert element\n";
-        std::cout << "2. Find element\n";
-        std::cout << "3. Remove element\n";
-        std::cout << "0. Exit\n";
-        std::cout << "Choice: ";
+#include <QApplication>
 
-        cin << choice;
+int main(int argc, char *argv[])
+{
+    QApplication app(argc, argv);
 
-        switch(choice) {
-            case 1:
-                break;
-            case 2:
-                break;
-            case 3:
-                break;
-            case 0:
-                return 0;
-            default:
-                std::cout << "Invalid choice\n";
-        }
-    } while (true);
+    MainWindow window;
+    window.show();
+
+    return app.exec();
 }

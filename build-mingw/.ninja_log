@@ -1,0 +1,9 @@
+# ninja log v6
+37	2444	8166182861987895	BinarySearchTreeGUI_autogen/timestamp	34ee67dbc46415e2
+37	2444	8166182861987895	BinarySearchTreeGUI_autogen/mocs_compilation.cpp	34ee67dbc46415e2
+37	2444	8166182861987895	C:/Projects/lab1/build-mingw/BinarySearchTreeGUI_autogen/timestamp	34ee67dbc46415e2
+37	2444	8166182861987895	C:/Projects/lab1/build-mingw/BinarySearchTreeGUI_autogen/mocs_compilation.cpp	34ee67dbc46415e2
+2462	9583	8166182864032296	CMakeFiles/BinarySearchTreeGUI.dir/main.cpp.obj	94851989add348af
+2458	9589	8166182863992405	CMakeFiles/BinarySearchTreeGUI.dir/BinarySearchTreeGUI_autogen/mocs_compilation.cpp.obj	cb29b1df6cbb603c
+2470	11745	8166182864121807	CMakeFiles/BinarySearchTreeGUI.dir/MainWindow.cpp.obj	e73c19510189da24
+11746	12199	8166182956873542	BinarySearchTreeGUI.exe	fd44f55b466a9dab
