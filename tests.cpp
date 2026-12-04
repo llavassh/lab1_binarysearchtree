@@ -551,6 +551,101 @@ void TestFindSubTreeEdgeCases() {
     CHECK(bigTree.FindSubTree(sameTree));
 }
 
+
+void TestInvalidTraversalOrder() {
+    BinarySearchTree<int> tree;
+    DynamicArray<int> result;
+
+    bool thrown = false;
+    try {
+        tree.Traverse("ABC", AddValue, result);
+    }
+    catch (const std::invalid_argument&) {
+        thrown = true;
+    }
+
+    CHECK(thrown);
+    CHECK(result.GetSize() == 0);
+}
+
+void TestInvalidFormats() {
+    BinarySearchTree<int> tree;
+    tree.Insert(10);
+
+    bool missingOrderPart = false;
+    try {
+        tree.ToString("{K}(L)");
+    }
+    catch (const std::invalid_argument&) {
+        missingOrderPart = true;
+    }
+    CHECK(missingOrderPart);
+
+    bool duplicateOrderPart = false;
+    try {
+        tree.ToString("{K}{K}(L)[R]");
+    }
+    catch (const std::invalid_argument&) {
+        duplicateOrderPart = true;
+    }
+    CHECK(duplicateOrderPart);
+
+    bool delimiterMissing = false;
+    try {
+        tree.ToString("K(L)[R]");
+    }
+    catch (const std::invalid_argument&) {
+        delimiterMissing = true;
+    }
+    CHECK(delimiterMissing);
+}
+
+void TestInvalidSerializedStrings() {
+    BinarySearchTree<int> tree;
+    tree.Insert(10);
+    tree.Insert(5);
+
+    bool invalidValueStart = false;
+    try {
+        tree.FromString("x10}()[]", "{K}(L)[R]");
+    }
+    catch (const std::runtime_error&) {
+        invalidValueStart = true;
+    }
+    CHECK(invalidValueStart);
+
+    bool invalidValue = false;
+    try {
+        tree.FromString("{abc}()[]", "{K}(L)[R]");
+    }
+    catch (const std::runtime_error&) {
+        invalidValue = true;
+    }
+    CHECK(invalidValue);
+
+    bool unexpectedEnd = false;
+    try {
+        tree.FromString("{10}(", "{K}(L)[R]");
+    }
+    catch (const std::runtime_error&) {
+        unexpectedEnd = true;
+    }
+    CHECK(unexpectedEnd);
+
+    bool unexpectedCharacters = false;
+    try {
+        tree.FromString("{10}()[]extra", "{K}(L)[R]");
+    }
+    catch (const std::runtime_error&) {
+        unexpectedCharacters = true;
+    }
+    CHECK(unexpectedCharacters);
+
+    CHECK(tree.GetSize() == 2);
+    CHECK(tree.Find(10));
+    CHECK(tree.Find(5));
+}
+
 int main() {
     TestInsert();
     TestFind();

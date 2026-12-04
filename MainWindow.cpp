@@ -29,7 +29,7 @@ void MainWindow::setupUi()
     setWindowTitle("Бинарное дерево поиска");
     resize(1050, 720);
 
-    auto *central = new QWidget(this);
+    auto *central = new QWidget(this); 
     auto *rootLayout = new QVBoxLayout(central);
 
     auto *title = new QLabel("Бинарное дерево поиска");
