@@ -289,19 +289,16 @@ void MainWindow::drawNode(const VisualNode *node, qreal x, qreal y, qreal horizo
     const qreal nextOffset = std::max<qreal>(38.0, horizontalOffset / 2.0);
 
     if (node->left) {
-        scene->addLine(x, y + radius, x - horizontalOffset, childY - radius,
-                       QPen(QColor("#64748b"), 2));
+        scene->addLine(x, y + radius, x - horizontalOffset, childY - radius, QPen(QColor("#64748b"), 2));
         drawNode(node->left.get(), x - horizontalOffset, childY, nextOffset);
     }
     if (node->right) {
-        scene->addLine(x, y + radius, x + horizontalOffset, childY - radius,
-                       QPen(QColor("#64748b"), 2));
+        scene->addLine(x, y + radius, x + horizontalOffset, childY - radius, QPen(QColor("#64748b"), 2));
         drawNode(node->right.get(), x + horizontalOffset, childY, nextOffset);
     }
 
-    auto *circle = scene->addEllipse(x - radius, y - radius, radius * 2, radius * 2,
-                                     QPen(QColor("#1d4ed8"), 2),
-                                     QBrush(QColor("#dbeafe")));
+    auto *circle = scene->addEllipse(x - radius, y - radius, radius * 2, radius * 2, QPen(QColor("#1d4ed8"), 2),
+        QBrush(QColor("#dbeafe")));
     circle->setZValue(1);
 
     auto *text = scene->addText(QString::number(node->value));

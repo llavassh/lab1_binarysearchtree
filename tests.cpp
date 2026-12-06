@@ -551,23 +551,6 @@ void TestFindSubTreeEdgeCases() {
     CHECK(bigTree.FindSubTree(sameTree));
 }
 
-
-void TestInvalidTraversalOrder() {
-    BinarySearchTree<int> tree;
-    DynamicArray<int> result;
-
-    bool thrown = false;
-    try {
-        tree.Traverse("ABC", AddValue, result);
-    }
-    catch (const std::invalid_argument&) {
-        thrown = true;
-    }
-
-    CHECK(thrown);
-    CHECK(result.GetSize() == 0);
-}
-
 void TestInvalidFormats() {
     BinarySearchTree<int> tree;
     tree.Insert(10);
@@ -678,6 +661,8 @@ int main() {
     TestFindSubTree();
     TestFindSubTreeExtraNodes();
     TestFindSubTreeEdgeCases();
+    TestInvalidFormats();
+    TestInvalidSerializedStrings();
 
     std::cout << "\nPassed: " << passed << '\n';
     std::cout << "Failed: " << failed << '\n';

@@ -1,9 +1,9 @@
 # ninja log v6
-20287	20954	8177444940679379	BinarySearchTreeGUI.exe	fd44f55b466a9dab
-50	2679	8177444763209129	BinarySearchTreeGUI_autogen/timestamp	34ee67dbc46415e2
-50	2679	8177444763209129	BinarySearchTreeGUI_autogen/mocs_compilation.cpp	34ee67dbc46415e2
-50	2679	8177444763209129	C:/Projects/lab1/build-mingw/BinarySearchTreeGUI_autogen/timestamp	34ee67dbc46415e2
-50	2679	8177444763209129	C:/Projects/lab1/build-mingw/BinarySearchTreeGUI_autogen/mocs_compilation.cpp	34ee67dbc46415e2
-2682	15994	8177444764636611	CMakeFiles/BinarySearchTreeGUI.dir/BinarySearchTreeGUI_autogen/mocs_compilation.cpp.obj	cb29b1df6cbb603c
+512	10636	8181036566470720	CMakeFiles/BinarySearchTreeGUI.dir/MainWindow.cpp.obj	e73c19510189da24
 2686	16144	8177444764676495	CMakeFiles/BinarySearchTreeGUI.dir/main.cpp.obj	94851989add348af
-2691	20286	8177444764756295	CMakeFiles/BinarySearchTreeGUI.dir/MainWindow.cpp.obj	e73c19510189da24
+2682	15994	8177444764636611	CMakeFiles/BinarySearchTreeGUI.dir/BinarySearchTreeGUI_autogen/mocs_compilation.cpp.obj	cb29b1df6cbb603c
+119	509	8181036562545347	C:/Projects/lab1/build-mingw/BinarySearchTreeGUI_autogen/mocs_compilation.cpp	34ee67dbc46415e2
+119	509	8181036562545347	C:/Projects/lab1/build-mingw/BinarySearchTreeGUI_autogen/timestamp	34ee67dbc46415e2
+119	509	8181036562545347	BinarySearchTreeGUI_autogen/mocs_compilation.cpp	34ee67dbc46415e2
+119	509	8181036562545347	BinarySearchTreeGUI_autogen/timestamp	34ee67dbc46415e2
+10637	11381	8181036667704230	BinarySearchTreeGUI.exe	fd44f55b466a9dab
